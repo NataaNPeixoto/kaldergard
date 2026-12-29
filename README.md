@@ -80,7 +80,7 @@ ares-setup-device -a tv -i "host=IP_DA_TV" -i "port=9922" -i "username=prisoner"
 ares-novacom --device tv --getkey
 
 ares-package --no-minify .
-ares-install -d tv com.natan.kaldergard_1.3.0_all.ipk
+ares-install -d tv com.natan.kaldergard_1.3.1_all.ipk
 ares-launch -d tv com.natan.kaldergard
 ```
 
@@ -111,6 +111,7 @@ O `--getkey` pede a passphrase que aparece na TV. Depois de instalado, o jogo fi
 - **Labirinto:** busca em profundidade com volta, a partir de uma semente. Alguns becos são abertos para criar mais de um caminho.
 - **Caminhos:** busca em largura, usada pelo Carcereiro, pelo fio de luz e para garantir que o jardim nunca prenda o jogador.
 - **Luz:** raios lançados até os cantos das paredes próximas formam a área iluminada.
+- **Velocidade na TV:** o chip da TV é bem mais fraco que o de um celular. O cenário é pintado uma vez por quadro, a escuridão é feita numa imagem pequena e ampliada por cima, e o canvas usa 1280 pontos de largura. Se ainda faltar velocidade, o jogo diminui a resolução sozinho.
 - **Imagens e sons:** o cenário é desenhado em Canvas e os sons saem do Web Audio. O jogo não carrega nenhuma imagem nem áudio pronto.
 
 ## Créditos
