@@ -7,6 +7,8 @@
   --perg: #efe3c6;
   --fogo: #f2802b;
   --tinta: #1c1711;
+  --junto: 0.75rem; /* entre botões do mesmo grupo */
+  --grupo: 1.5rem; /* entre um grupo e outro */
 }
 * {
   box-sizing: border-box;
@@ -23,21 +25,21 @@ html {
   font-size: 16px;
 }
 /* Tamanho da interface: na TV cresce com a tela, para ler do sofá; no PC e no tablet, um pouco */
-html[data-aparelho='tv'] {
+html[data-aparelho="tv"] {
   font-size: 1.302vw;
 }
 @media (min-width: 1500px) and (min-height: 760px) {
-  html[data-aparelho='pc'] {
+  html[data-aparelho="pc"] {
     font-size: 19px;
   }
 }
 @media (min-width: 2400px) and (min-height: 1200px) {
-  html[data-aparelho='pc'] {
+  html[data-aparelho="pc"] {
     font-size: 25px;
   }
 }
 @media (min-width: 700px) and (min-height: 700px) {
-  html[data-aparelho='celular'] {
+  html[data-aparelho="celular"] {
     font-size: 20px;
   }
 }
@@ -61,7 +63,7 @@ h1,
 h2,
 dt,
 .ir {
-  font-family: 'Grenze Gotisch', Grenze, Georgia, serif;
+  font-family: "Grenze Gotisch", Grenze, Georgia, serif;
   font-weight: 600;
 }
 .num,
@@ -96,7 +98,7 @@ button:focus {
 #jogo {
   height: 100%;
   display: grid;
-  grid-template: 'hud' auto 'palco' minmax(0, 1fr) 'painel' auto/minmax(0, 1fr);
+  grid-template: "hud" auto "palco" minmax(0, 1fr) "painel" auto/minmax(0, 1fr);
 }
 #palco {
   grid-area: palco;
@@ -142,13 +144,13 @@ button:focus {
 }
 @media (min-aspect-ratio: 1/1) and (min-width: 480px) {
   #jogo {
-    grid-template: 'hud painel' auto 'palco painel' minmax(0, 1fr) / minmax(0, 1fr) auto;
+    grid-template: "hud painel" auto "palco painel" minmax(0, 1fr) / minmax(0, 1fr) auto;
   }
   #painel {
     width: 24rem;
     max-width: 62vw;
   }
-  body[data-tela='jogo'] #painel {
+  body[data-tela="jogo"] #painel {
     width: 15.5rem;
   }
   #jogo > #painel {
@@ -201,6 +203,7 @@ button:focus {
 }
 #oleo i {
   display: block;
+  transform-origin: 0 50%;
   height: 100%;
   width: 100%;
   background: #ffb52e;
@@ -256,7 +259,7 @@ button:focus {
   align-content: center;
   justify-content: center;
   padding: 1rem;
-  grid-gap: 0.5rem;
+  grid-gap: var(--junto);
 }
 #magia button {
   display: grid;
@@ -277,7 +280,7 @@ button:focus {
 }
 #magia b {
   font:
-    600 1.7rem/1 'Grenze Gotisch',
+    600 1.7rem/1 "Grenze Gotisch",
     Grenze,
     Georgia,
     serif;
@@ -296,7 +299,7 @@ button:focus {
   grid-area: painel;
   max-height: 80vh;
   background: var(--cobre);
-  padding: 1rem;
+  padding: 1.4rem 1.2rem;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -310,25 +313,38 @@ button:focus {
 h1 {
   font-size: 4.2rem;
   line-height: 0.8;
-  margin: 0 0 0.5rem;
 }
 h2 {
   font-size: 2.7rem;
   line-height: 0.95;
-  margin: 0 0 0.6rem;
 }
-p {
-  margin: 0.2rem 0 0.8rem;
+/* Espaçamento: uma regra só para todas as telas. Nenhum botão tem margem própria */
+#painel h1,
+#painel h2,
+#painel h3,
+#painel p,
+#painel dl {
+  margin: 0;
+}
+#painel .pilha > :not([hidden]) ~ :not([hidden]) {
+  margin-top: var(--junto);
+}
+#painel > section > :not([hidden]) ~ :not([hidden]) {
+  margin-top: var(--grupo);
+}
+#painel button,
+#painel .botao {
+  display: block;
+  width: 100%;
 }
 .linha {
   display: grid;
-  grid-gap: 0.5rem;
-  margin-bottom: 0.5rem;
+  grid-gap: var(--junto);
 }
 .dois {
   grid-template-columns: 1fr 1fr;
 }
-[aria-pressed='true'] {
+[aria-pressed="true"] {
   background: var(--perg);
   color: var(--tinta);
 }
@@ -336,39 +352,26 @@ p {
   background: var(--fogo);
   color: var(--tinta);
   font-size: 2rem;
-  width: 100%;
   min-height: 3.5rem;
 }
 #lugar {
   font-size: 1.5rem;
   line-height: 1.1;
-  margin: 0 0 0.15rem;
-}
-#det {
-  margin: 0 0 0.8rem;
-}
-#menu > button,
-#pausa > button,
-#ajuda > button,
-#ajustes > button {
-  width: 100%;
-  margin-bottom: 0.5rem;
-}
-dl {
-  margin: 0 0 0.8rem;
 }
 dt {
   font-size: 1.55rem;
   line-height: 1;
 }
 dd {
-  margin: 0.05rem 0 0.55rem;
+  margin: 0.1rem 0 0.8rem;
+}
+dd:last-child {
+  margin-bottom: 0;
 }
 
 /* cada lugar é uma janela do castelo; vencido o lugar, a janela fica acesa */
 #jans {
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  margin-bottom: 0.6rem;
 }
 #jans button {
   min-height: 3.5rem;
@@ -382,15 +385,25 @@ dd {
   background: #ffb52e;
   color: var(--tinta);
 }
-#jans [aria-pressed='true'] {
+#jans [aria-pressed="true"] {
   box-shadow: 0 0 0 0.2rem var(--perg);
   color: var(--perg);
 }
-#jans .feito[aria-pressed='true'] {
+#jans .feito[aria-pressed="true"] {
   color: var(--tinta);
 }
-#det {
-  min-height: 4.1em;
+.nome {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+#rec {
+  flex: none;
+  color: #ffcf66;
+}
+#painel #det {
+  min-height: 2.7em;
+  margin-top: 0.2rem;
 }
 
 .placar {
@@ -398,7 +411,6 @@ dd {
   grid-template-columns: auto 1fr;
   grid-gap: 0.1rem 0.7rem;
   align-items: baseline;
-  margin-bottom: 0.8rem;
 }
 .placar .num {
   font-size: 1.8rem;
@@ -493,31 +505,32 @@ dd {
 /* TVs de 2018 e 2019 (webOS 4) não conhecem CSS Grid: o mesmo desenho, com posição fixa e flex */
 h3 {
   font:
-    600 1.9rem/1 'Grenze Gotisch',
+    600 1.9rem/1 "Grenze Gotisch",
     Grenze,
     Georgia,
     serif;
-  margin: 1rem 0 0.5rem;
-  padding-top: 0.9rem;
+  padding-top: var(--grupo);
   border-top: 0.12rem solid var(--claro);
 }
 .tres {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-bottom: 0.9rem;
 }
 
-body[data-tela='pausa'] #bPausa {
+body[data-tela="pausa"] #bPausa {
   display: none;
+}
+
+body[data-tela="jogo"] #painel {
+  padding: 1rem;
 }
 
 /* ajustes */
 .vestir {
   display: flex;
   align-items: center;
-  margin-bottom: 0.7rem;
 }
-.vestir p {
-  margin: 0 0 0 1rem;
+#painel .vestir p {
+  margin-left: 1rem;
   font-size: 1.25rem;
 }
 #previa {
@@ -529,7 +542,6 @@ body[data-tela='pausa'] #bPausa {
 }
 #cores {
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-bottom: 0.9rem;
 }
 #cores button {
   padding: 0.35rem;
@@ -546,14 +558,12 @@ body[data-tela='pausa'] #bPausa {
 /* créditos: ficha técnica */
 #creditos h2 {
   font-size: 3.4rem;
-  margin-bottom: 0.1rem;
 }
-#versao {
+#painel #versao {
   color: #b9c4b2;
-  margin: 0 0 1rem;
+  margin-top: 0.2rem;
 }
 .ficha {
-  margin: 0 0 1rem;
   border-bottom: 0.08rem solid var(--claro);
 }
 .ficha dt {
@@ -573,14 +583,13 @@ body[data-tela='pausa'] #bPausa {
 }
 .ficha .autor {
   font:
-    600 2.2rem/1 'Grenze Gotisch',
+    600 2.2rem/1 "Grenze Gotisch",
     Grenze,
     Georgia,
     serif;
   margin-top: 0.2rem;
 }
 .botao {
-  display: block;
   font:
     600 1.2rem/1.1 Grenze,
     Georgia,
@@ -591,7 +600,6 @@ body[data-tela='pausa'] #bPausa {
   background: var(--perg);
   border-radius: 0.45rem;
   padding: 0.85rem 0.8rem;
-  margin-bottom: 0.7rem;
 }
 .botao:focus {
   outline: 0.2rem solid var(--fogo);
@@ -600,7 +608,6 @@ body[data-tela='pausa'] #bPausa {
 #qr {
   display: flex;
   align-items: center;
-  margin-bottom: 0.7rem;
 }
 #qr svg {
   width: 9.5rem;
@@ -608,85 +615,154 @@ body[data-tela='pausa'] #bPausa {
   flex: none;
   border-radius: 0.45rem;
 }
-#qr p {
-  margin: 0 0 0 1rem;
-}
-#cVoltar {
-  width: 100%;
+#painel #qr p {
+  margin-left: 1rem;
 }
 
-/* celular deitado e janelas baixas: tudo cabe sem rolar */
+@media (max-height: 640px) and (min-aspect-ratio: 1/1) {
+  :root {
+    --grupo: 1.2rem;
+  }
+}
+/* celular deitado e janelas baixas */
 @media (max-height: 500px) and (min-aspect-ratio: 1/1) {
   html[data-aparelho] {
     font-size: 14px;
   }
-  #painel {
-    padding: 0.6rem 0.9rem;
+  :root {
+    --junto: 0.7rem;
+    --grupo: 1rem;
+  }
+  #jogo > #painel {
+    padding: 0.8rem 1rem;
+  }
+  button,
+  .ir {
+    min-height: 44px;
   }
   h1 {
-    font-size: 3.2rem;
-    margin-bottom: 0.7rem;
+    font-size: 2.5rem;
+  }
+  h2 {
+    font-size: 2.1rem;
+  }
+  .ir {
+    font-size: 1.6rem;
   }
   #hist {
     display: none;
   }
-  #det {
+  #painel #det {
     min-height: 0;
-    margin-bottom: 0.5rem;
   }
   #jans button {
-    min-height: 2.7rem;
     font-size: 1.4rem;
   }
-  .ir {
-    min-height: 3rem;
-    font-size: 1.7rem;
+  /* prévia à esquerda e cores à direita, para caber sem espremer */
+  .roupa {
+    display: flex;
+    align-items: center;
   }
-  h2 {
-    font-size: 2.1rem;
-    margin-bottom: 0.4rem;
+  .vestir {
+    flex: none;
+    width: 6.4rem;
+    display: block;
+    text-align: center;
   }
   #previa {
-    width: 4.6rem;
-    height: 4.6rem;
+    width: 5rem;
+    height: 5rem;
   }
-  #cores {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    grid-gap: 0.25rem;
-    margin-bottom: 0.5rem;
+  #painel .vestir p {
+    margin: 0.3rem 0 0;
+    font-size: 1.05rem;
+    line-height: 1.15;
   }
-  #cores button {
-    padding: 0.1rem;
-    min-height: 2.6rem;
+  .roupa > #cores {
+    flex: 1;
+    margin: 0 0 0 0.9rem !important;
   }
   #cores i {
-    width: 1.6rem;
-    height: 1.6rem;
-    border-width: 0.22rem;
+    width: 1.7rem;
+    height: 1.7rem;
   }
   #creditos h2 {
     font-size: 2.6rem;
   }
-  #versao {
-    margin-bottom: 0.4rem;
-  }
   .ficha dt {
-    padding-top: 0.35rem;
+    padding-top: 0.4rem;
   }
   .ficha dd {
-    margin-bottom: 0.35rem;
+    margin-bottom: 0.4rem;
+  }
+  /* dupla de botões lado a lado, para ganhar altura */
+  .par {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-gap: var(--junto);
+  }
+  #painel .par > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 0;
+  }
+  .par > p,
+  .par > #qr {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-height: 380px) and (min-aspect-ratio: 1/1) {
+  :root {
+    --junto: 0.6rem;
+    --grupo: 0.8rem;
+  }
+  #jogo > #painel {
+    padding: 0.6rem 1rem;
+  }
+  h1 {
+    font-size: 2.3rem;
+  }
+  #det {
+    display: none;
+  }
+}
+@media (max-height: 340px) and (min-aspect-ratio: 1/1) {
+  button,
+  .ir {
+    min-height: 40px;
+  }
+}
+/* celular em pé */
+@media (max-height: 780px) and (max-aspect-ratio: 1/1) {
+  #jogo > #painel {
+    max-height: 86vh;
+  }
+  /* dupla de botões lado a lado, para ganhar altura */
+  .par {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-gap: var(--junto);
+  }
+  #painel .par > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 0;
+  }
+  .par > p,
+  .par > #qr {
+    grid-column: 1 / -1;
   }
 }
 /* celular pequeno em pé */
-@media (max-height: 640px) and (max-aspect-ratio: 1/1) {
+@media (max-height: 680px) and (max-aspect-ratio: 1/1) {
+  :root {
+    --junto: 0.7rem;
+    --grupo: 1.1rem;
+  }
+  #jogo > #painel {
+    padding: 1.1rem 1rem;
+  }
   #hist {
     display: none;
   }
   h1 {
     font-size: 3.4rem;
-  }
-  #det {
-    min-height: 2.8em;
   }
 }
 @media (max-width: 359px) {
@@ -704,7 +780,7 @@ body[data-tela='pausa'] #bPausa {
     width: 4rem;
   }
   h1 {
-    font-size: 3.4rem;
+    font-size: 3.2rem;
   }
 }
 
@@ -727,14 +803,14 @@ body[data-tela='pausa'] #bPausa {
     top: 0;
     bottom: 0;
   }
-  body[data-tela='jogo'] #palco,
-  body[data-tela='pausa'] #palco {
+  body[data-tela="jogo"] #palco,
+  body[data-tela="pausa"] #palco {
     top: 3.6rem;
   }
-  body[data-tela='jogo'] #palco {
+  body[data-tela="jogo"] #palco {
     right: 15.5rem;
   }
-  body[data-painel='nao'] #palco {
+  body[data-painel="nao"] #palco {
     right: 0;
   }
   #painel {
@@ -744,18 +820,20 @@ body[data-tela='pausa'] #bPausa {
     bottom: 0;
     width: 24rem;
   }
-  body[data-tela='jogo'] #painel,
-  body[data-tela='pausa'] #painel {
+  body[data-tela="jogo"] #painel,
+  body[data-tela="pausa"] #painel {
     top: 3.6rem;
   }
   .linha {
     display: flex;
-    margin-left: -0.25rem;
-    margin-right: -0.25rem;
+    flex-wrap: wrap;
+    width: calc(100% + 0.75rem);
+    margin-bottom: -0.75rem;
   }
-  .linha > button {
+  #painel .linha > button {
     flex: 1;
-    margin: 0 0.25rem;
+    width: auto;
+    margin: 0 0.75rem 0.75rem 0;
   }
   .placar > * {
     display: inline-block;
@@ -781,7 +859,7 @@ body[data-tela='pausa'] #bPausa {
     display: block;
     position: relative;
     padding-left: 4rem;
-    margin-bottom: 0.5rem;
+    margin-bottom: var(--junto);
     min-height: 4.4rem;
   }
   #magia button svg {
@@ -793,11 +871,7 @@ body[data-tela='pausa'] #bPausa {
   #magia small {
     display: block;
   }
-  #cores button {
-    flex: 0 0 22%;
-    margin-bottom: 0.5rem;
-  }
-  #cores {
-    flex-wrap: wrap;
+  #painel #cores button {
+    flex: 0 0 calc(25% - 0.75rem);
   }
 }
