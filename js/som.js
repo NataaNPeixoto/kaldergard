@@ -1,14 +1,25 @@
 /* Som: tudo sintetizado na hora com Web Audio, sem arquivos de áudio. */
 'use strict';
 
-let ac = null;
+let ac = null,
+  ruido = null; // um chiado só, pronto desde o começo, serve de base para todos os outros
+
+function prepararSom() {
+  if (ruido || !pref.som) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    ruido = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+    const d = ruido.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  } catch (e) {}
+}
 
 function som(tipo, vol) {
   if (!pref.som || !partida || tela === 'menu' || tela === 'ajuda') return;
   const v = vol === undefined ? 1 : vol;
   if (v < 0.03) return;
   try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    prepararSom();
     if (ac.state === 'suspended') ac.resume();
     const t = ac.currentTime;
     const nota = (f, ini, dur, vo, forma, ate) => {
@@ -25,21 +36,21 @@ function som(tipo, vol) {
       o.stop(t + ini + dur);
     };
     const chiado = (freq, dur, vo, ini) => {
-      const n = (ac.sampleRate * dur) | 0,
-        b = ac.createBuffer(1, n, ac.sampleRate),
-        d = b.getChannelData(0);
-      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin((Math.PI * i) / n);
       const s = ac.createBufferSource(),
         f = ac.createBiquadFilter(),
-        g = ac.createGain();
-      s.buffer = b;
+        g = ac.createGain(),
+        t0 = t + (ini || 0);
+      s.buffer = ruido;
       f.type = 'bandpass';
       f.frequency.value = freq;
-      g.gain.value = vo * v;
+      g.gain.setValueAtTime(0, t0); // sobe e desce como meia onda
+      [0.38, 0.71, 0.92, 1, 0.92, 0.71, 0.38, 0].forEach((k, i) =>
+        g.gain.linearRampToValueAtTime(k * vo * v, t0 + (dur * (i + 1)) / 8)
+      );
       s.connect(f);
       f.connect(g);
       g.connect(ac.destination);
-      s.start(t + (ini || 0));
+      s.start(t0, Math.random() * (2 - dur), dur);
     };
     if (tipo === 'passo') {
       chiado(420, 0.07, 0.3);

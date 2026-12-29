@@ -2,7 +2,7 @@
 'use strict';
 
 const cv = $('cv'),
-  ctx = cv.getContext('2d'),
+  ctx = cv.getContext('2d', { alpha: false }),
   arte = document.createElement('canvas'),
   linhas = document.createElement('canvas');
 
@@ -17,9 +17,38 @@ let escala = 1,
   tochas = [],
   janelas = [];
 
+/* Pontos desenhados para cada ponto da tela. A TV tem tela grande e chip fraco: o cenário é
+   desenhado com 1280 de largura e ampliado (textos e botões continuam na resolução cheia).
+   Se mesmo assim faltar velocidade, medirRitmo() baixa mais um degrau, em qualquer aparelho */
+const DEGRAUS = [1, 0.75, 0.6];
+let degrau = aparelho === 'tv' ? Math.min(2, pref.degrau | 0) : 0,
+  somaRitmo = 0,
+  nRitmo = 0;
+
+function nitidez(largura) {
+  const d = Math.min(window.devicePixelRatio || 1, 2);
+  return (aparelho === 'tv' ? Math.min(d, 1280 / Math.max(1280, largura)) : d) * DEGRAUS[degrau];
+}
+
+function medirRitmo(ms) {
+  if (tela !== 'jogo' || ms > 250) return (somaRitmo = nRitmo = 0);
+  somaRitmo += ms;
+  if (++nRitmo < 60) return;
+  const media = somaRitmo / nRitmo;
+  somaRitmo = nRitmo = 0;
+  if (media < 27 || degrau === 2) return; // menos de 37 quadros por segundo
+  degrau++;
+  if (aparelho === 'tv') {
+    pref.degrau = degrau;
+    salvar();
+  }
+  ajustar();
+}
+
 function ajustar() {
+  area.chave = '';
   const q = $('palco').getBoundingClientRect(),
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = nitidez(q.width);
   larguraTela = Math.max(1, Math.round(q.width * dpr));
   alturaTela = Math.max(1, Math.round(q.height * dpr));
   if (cv.width !== larguraTela || cv.height !== alturaTela) {
@@ -28,7 +57,8 @@ function ajustar() {
   }
   if (!mapa || tela === 'menu' || FICHAS.indexOf(tela) >= 0) return;
   const cabe = Math.min(larguraTela / (mapa.larg + 0.5), alturaTela / (mapa.alt + 0.5)); // tudo na tela, ou perto com a câmera seguindo
-  escala = Math.max(4, tela === 'fim' ? cabe : Math.max(cabe, (teclado ? 40 : 56) * dpr));
+  // número redondo: o cenário é copiado ponto a ponto, sem recalcular a imagem a cada quadro
+  escala = Math.max(4, Math.floor(tela === 'fim' ? cabe : Math.max(cabe, (teclado ? 40 : 56) * dpr)));
   const id = [lugarAtual.id, mapa.sem, mapa.C, mapa.R, escala.toFixed(2)].join();
   if (id !== pintado) {
     pintado = id;
@@ -60,6 +90,9 @@ function camera(dt) {
     ox += Math.sin(relog * 70) * partida.abalo * escala * 0.12;
     oy += Math.cos(relog * 61) * partida.abalo * escala * 0.09;
   }
+  const m = MARGEM * escala; // o canto da imagem do cenário cai sempre em ponto inteiro
+  ox = Math.round(ox - m) + m;
+  oy = Math.round(oy - m) + m;
 }
 
 function bola(g, x, y, r) {
@@ -134,7 +167,7 @@ let paredeEm = null;
 function pintarArte() {
   arte.width = Math.ceil((mapa.larg + 2 * MARGEM) * escala);
   arte.height = Math.ceil((mapa.alt + 2 * MARGEM) * escala);
-  const g = arte.getContext('2d'),
+  const g = arte.getContext('2d', { alpha: false }),
     rnd = sorteio(mapa.sem + 9),
     um = (l) => l[(rnd() * l.length) | 0],
     C = mapa.C,
@@ -912,6 +945,7 @@ function virarCerca(u, fecha) {
   a.height = k(h * escala);
   a.getContext('2d').drawImage(arte, -(x + MARGEM) * escala, -(y + MARGEM) * escala);
   mapa.solido[u] = fecha ? 1 : 0;
+  area.chave = '';
   viradas.push({ x, y, w, h, a, t: 0 });
   const g = arte.getContext('2d');
   g.save();
@@ -924,16 +958,13 @@ function virarCerca(u, fecha) {
 }
 
 function pedaco(img, k, x0, y0, x1, y1) {
-  // copia só o trecho pedido, em casas
-  x0 = Math.max(-MARGEM, x0);
-  y0 = Math.max(-MARGEM, y0);
-  x1 = Math.min(mapa.larg + MARGEM, x1);
-  y1 = Math.min(mapa.alt + MARGEM, y1);
-  const e = escala * k;
-  if (x1 <= x0 || y1 <= y0) return;
-  const w = Math.min((x1 - x0) * e, img.width - (x0 + MARGEM) * e),
-    h = Math.min((y1 - y0) * e, img.height - (y0 + MARGEM) * e);
-  ctx.drawImage(img, (x0 + MARGEM) * e, (y0 + MARGEM) * e, w, h, x0, y0, w / e, h / e);
+  // copia só o trecho pedido (em casas), sempre em pontos inteiros da imagem
+  const e = escala * k,
+    sx = Math.max(0, Math.floor((x0 + MARGEM) * e)),
+    sy = Math.max(0, Math.floor((y0 + MARGEM) * e)),
+    w = Math.min(img.width, Math.ceil((x1 + MARGEM) * e)) - sx,
+    h = Math.min(img.height, Math.ceil((y1 + MARGEM) * e)) - sy;
+  if (w > 0 && h > 0) ctx.drawImage(img, sx, sy, w, h, sx / e - MARGEM, sy / e - MARGEM, w / e, h / e);
 }
 
 function desPorta(aberta) {
@@ -1066,6 +1097,7 @@ function desFalsas() {
       w = borda(i + 1) - x,
       h = borda(j + 1) - y,
       deitada = i & 1;
+    if (!naVista(x + w / 2, y + h / 2)) return;
     if (q.rev < 1) {
       ctx.fillStyle = 'rgba(160,232,210,' + 0.1 * (1 - q.rev) + ')';
       for (let k = 0; k < 3; k++) {
@@ -1164,6 +1196,7 @@ function desOleo(a) {
 
 function desGotas() {
   mapa.gotas.forEach((q) => {
+    if (!casaVista(q.a)) return;
     const x = meio(q.a % mapa.C),
       y = meio((q.a / mapa.C) | 0) + 0.12,
       t = (relog + q.ini) % q.per,
@@ -1187,15 +1220,37 @@ function desGotas() {
   });
 }
 
+// Trecho do castelo que aparece neste quadro: o que está fora dele nem é desenhado
+const quadroVista = [0, 0, 0, 0];
+
+function vista(x0, y0, x1, y1) {
+  quadroVista[0] = x0;
+  quadroVista[1] = y0;
+  quadroVista[2] = x1;
+  quadroVista[3] = y1;
+}
+
+const naVista = (x, y) =>
+    x > quadroVista[0] - 0.7 &&
+    x < quadroVista[2] + 0.7 &&
+    y > quadroVista[1] - 0.7 &&
+    y < quadroVista[3] + 0.7,
+  casaVista = (a) => naVista(meio(a % mapa.C), meio((a / mapa.C) | 0));
+
 function desObjetos() {
   ctx.fillStyle = 'rgba(28,32,30,.42)';
-  Object.keys(partida.pisado).forEach((a) => {
-    const x = meio(a % mapa.C),
-      y = meio((a / mapa.C) | 0) + 0.12;
-    oval(x - 0.055, y + 0.03, 0.028, 0.04);
-    oval(x + 0.055, y - 0.04, 0.028, 0.04);
-  });
+  const c0 = Math.max(0, Math.floor(quadroVista[0]) - 1),
+    c1 = Math.min(mapa.C - 1, Math.ceil(quadroVista[2])),
+    r0 = Math.max(0, Math.floor(quadroVista[1]) - 1),
+    r1 = Math.min(mapa.R - 1, Math.ceil(quadroVista[3]));
+  for (let r = r0; r <= r1; r++)
+    for (let c = c0; c <= c1; c++) {
+      if (!partida.pisado[r * mapa.C + c]) continue;
+      oval(meio(c) - 0.055, meio(r) + 0.15, 0.028, 0.04);
+      oval(meio(c) + 0.055, meio(r) + 0.08, 0.028, 0.04);
+    }
   (partida.manchas || []).forEach((q) => {
+    if (!naVista(q[0], q[1])) return;
     ctx.fillStyle = 'rgba(74,44,10,.6)';
     oval(q[0], q[1], 0.24, 0.13);
     oval(q[0] + 0.17, q[1] + 0.06, 0.1, 0.05);
@@ -1203,14 +1258,14 @@ function desObjetos() {
     oval(q[0] - 0.05, q[1] - 0.03, 0.1, 0.035);
   });
   if (lugarAtual.id === 'cripta') desFalsas();
-  if (lugarAtual.centro) desChama(!partida.chaves.length);
-  else desPorta(!partida.chaves.length);
-  partida.oleos.forEach(desOleo);
-  partida.chaves.forEach(lugarAtual.centro ? desFlor : desChave);
+  if (casaVista(mapa.fim)) (lugarAtual.centro ? desChama : desPorta)(!partida.chaves.length);
+  partida.oleos.forEach((a) => casaVista(a) && desOleo(a));
+  partida.chaves.forEach((a) => casaVista(a) && (lugarAtual.centro ? desFlor : desChave)(a));
   desGotas();
   viradas.forEach((q) => {
     const cx = q.x + q.w / 2,
       cy = q.y + q.h / 2;
+    if (!naVista(cx, cy)) return;
     ctx.save();
     ctx.beginPath();
     ctx.rect(q.x, q.y, q.w, q.h);
@@ -1223,6 +1278,7 @@ function desObjetos() {
 
 function desTochas(alfa) {
   tochas.forEach((q, i) => {
+    if (!naVista(q[0], q[1])) return;
     const t = relog * 8 + i * 2,
       b = calmo ? 0 : Math.sin(t) * 0.02;
     const z = q[2];

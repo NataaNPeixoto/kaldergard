@@ -1,7 +1,7 @@
 /* Regras do jogo: lugares, magias e dificuldade. Comece por aqui para ajustar qualquer número. */
 'use strict';
 
-const VERSAO = '1.3';
+const VERSAO = '1.3.1';
 
 // casas: tamanho | bat: segundos de luz fraca | lacos: chance de abrir becos | gotas: goteiras por casa
 // estatuas, falsas: quantidade | cercas: o labirinto muda | vento: rajadas apagam a luz | centro: a saída fica no meio

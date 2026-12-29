@@ -23,6 +23,111 @@ function linhaCaminho(lista, cor, dx, prog) {
   ctx.stroke();
 }
 
+/* A lanterna. O cenário é pintado uma vez só, e a escuridão vai por cima, feita à parte numa
+   imagem pequena que é ampliada. Recortar o cenário pelo contorno da luz (clip) daria o mesmo
+   resultado, mas o chip de uma TV leva várias vezes mais tempo */
+const LADO = 288,
+  breu = document.createElement('canvas'),
+  bx = breu.getContext('2d');
+breu.width = breu.height = LADO;
+
+let tons = { chave: '' };
+
+// Degradês por tamanho de luz: base (longe escurece), brilho (onde a luz bate), sombra (atrás das paredes)
+function degrades(R, forte) {
+  const chave = R.toFixed(2) + forte;
+  if (tons.chave === chave) return tons;
+  const faz = (l) => {
+    const g = bx.createRadialGradient(0, 0, 0, 0, 0, R);
+    l.forEach((q) => g.addColorStop(q[0], 'rgba(' + q[1] + ')'));
+    return g;
+  };
+  const noite = (l) => faz(l.map((q) => [q[0], '7,11,13,' + q[1]]));
+  tons = forte
+    ? {
+        base: noite([
+          [0.4, 0],
+          [0.75, 0.7],
+          [0.96, 1],
+        ]),
+        brilho: faz([
+          [0, '255,190,90,.2'],
+          [0.4, '190,100,30,.16'],
+          [0.75, '80,38,19,.13'],
+          [0.96, '80,38,19,0'],
+        ]),
+        sombra: noite([
+          [0, 0.5],
+          [0.4, 0.63],
+          [0.6, 0.5],
+          [0.75, 0.42],
+          [0.96, 0.4],
+        ]),
+      }
+    : {
+        base: noite([
+          [0, 0],
+          [0.4, 0.25],
+          [0.75, 0.72],
+          [0.96, 1],
+        ]),
+        brilho: faz([
+          [0, '255,150,60,.14'],
+          [0.4, '182,90,20,.15'],
+          [0.75, '144,63,24,.07'],
+          [0.96, '144,63,24,0'],
+        ]),
+        sombra: noite([
+          [0, 0.5],
+          [0.4, 0.51],
+          [0.6, 0.38],
+          [0.75, 0.375],
+          [0.96, 0.35],
+        ]),
+      };
+  tons.chave = chave;
+  return tons;
+}
+
+function desLanterna(R, forte) {
+  const q = degrades(R, forte),
+    M = areaLuz(partida.x, partida.y, R), // meio lado do quadrado iluminado, em casas
+    k = LADO / (2 * M);
+  // a escuridão, na imagem pequena
+  bx.setTransform(1, 0, 0, 1, 0, 0);
+  bx.clearRect(0, 0, LADO, LADO);
+  bx.setTransform(k, 0, 0, k, LADO / 2, LADO / 2);
+  bx.fillStyle = q.base;
+  bx.fillRect(-M, -M, 2 * M, 2 * M);
+  bx.beginPath();
+  bx.moveTo(area.x[0], area.y[0]);
+  for (let i = 1; i < area.n; i++) bx.lineTo(area.x[i], area.y[i]);
+  bx.closePath();
+  bx.fillStyle = q.brilho;
+  bx.fill();
+  bx.rect(-M - 1, -M - 1, 2 * M + 2, 2 * M + 2);
+  bx.fillStyle = q.sombra;
+  bx.fill('evenodd');
+  // o cenário em volta do aprendiz, em pontos inteiros da tela, e a escuridão por cima
+  const x0 = Math.round((partida.x - M) * escala + ox),
+    y0 = Math.round((partida.y - M) * escala + oy),
+    n = Math.round(2 * M * escala),
+    x = (x0 - ox) / escala,
+    y = (y0 - oy) / escala;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.beginPath();
+  ctx.rect(x0, y0, n, n);
+  ctx.clip();
+  ctx.setTransform(escala, 0, 0, escala, ox, oy);
+  pedaco(arte, 1, x - 0.1, y - 0.1, x + 2 * M + 0.1, y + 2 * M + 0.1);
+  vista(x, y, x + 2 * M, y + 2 * M);
+  desObjetos();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(breu, x0, y0, n, n);
+  ctx.restore();
+}
+
 function desenhar() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
@@ -46,6 +151,7 @@ function desenhar() {
     pedaco(arte, 1, X0, Y0, X1, Y1);
     ctx.globalAlpha = 1;
   };
+  vista(X0, Y0, X1, Y1);
   if (dia || acende >= 1) {
     tudo(1);
     desObjetos();
@@ -55,58 +161,24 @@ function desenhar() {
     }
     desTochas(1);
   } else {
-    janelas.forEach((q, i) => {
-      const t = (relog * 0.5 + i * 1.7) % 7,
-        k = partida.car; // os olhos nas celas denunciam por onde o Carcereiro passa
-      if (k && Math.abs(q[0] - k.x) < 2.3 && Math.abs(q[1] - k.y) < 1.8) {
-        ctx.fillStyle = 'rgba(214,200,120,' + (t % 0.7 < 0.08 ? 0 : 0.75) + ')';
-        oval(q[0] - 0.035, q[1], 0.014, 0.018);
-        oval(q[0] + 0.035, q[1], 0.014, 0.018);
-      }
-    });
     if (R0 > 0.05) {
       const treme = calmo
         ? 1
         : 1 +
           Math.sin(relog * 11) * 0.008 +
           (partida.bat < 0.15 ? Math.sin(relog * 37) * Math.sin(relog * 5) * 0.09 : 0);
-      const R = R0 * treme,
-        x0 = partida.x - R,
-        y0 = partida.y - R,
-        D = 2 * R,
-        forte = R0 > 2.6;
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(partida.x, partida.y, R, 0, 7);
-      ctx.clip();
-      pedaco(arte, 1, x0, y0, x0 + D, y0 + D);
-      desObjetos(); // clarão ao redor: contorno das paredes próximas
-      const h = ctx.createRadialGradient(partida.x, partida.y, 0, partida.x, partida.y, R);
-      h.addColorStop(0, 'rgba(7,11,13,.5)');
-      h.addColorStop(0.6, 'rgba(7,11,13,.7)');
-      h.addColorStop(0.96, 'rgba(7,11,13,1)');
-      ctx.fillStyle = h;
-      ctx.fillRect(x0, y0, D, D);
-      ctx.restore();
-      ctx.strokeStyle = '#070b0d';
-      ctx.lineWidth = 0.05;
-      ctx.beginPath();
-      ctx.arc(partida.x, partida.y, R, 0, 7);
-      ctx.stroke();
-      ctx.save();
-      areaLuz(partida.x, partida.y, R);
-      ctx.clip();
-      pedaco(arte, 1, x0, y0, x0 + D, y0 + D);
-      desObjetos(); // facho direto: não atravessa paredes
-      const g = ctx.createRadialGradient(partida.x, partida.y - 0.1, 0, partida.x, partida.y, R);
-      g.addColorStop(0, forte ? 'rgba(255,190,90,.2)' : 'rgba(255,150,60,.14)');
-      g.addColorStop(0.4, forte ? 'rgba(190,100,30,.16)' : 'rgba(80,44,16,.36)');
-      g.addColorStop(0.75, 'rgba(20,16,14,.74)');
-      g.addColorStop(0.96, 'rgba(7,11,13,1)');
-      ctx.fillStyle = g;
-      ctx.fillRect(x0, y0, D, D);
-      ctx.restore();
+      desLanterna(R0 * treme, R0 > 2.6);
+      vista(X0, Y0, X1, Y1);
     }
+    const guarda = partida.car; // os olhos nas celas denunciam por onde o Carcereiro passa
+    if (guarda)
+      janelas.forEach((q, i) => {
+        if (Math.abs(q[0] - guarda.x) >= 2.3 || Math.abs(q[1] - guarda.y) >= 1.8) return;
+        if (longe({ x: q[0], y: q[1] }) < R0) return;
+        ctx.fillStyle = 'rgba(214,200,120,' + (((relog * 0.5 + i * 1.7) % 7) % 0.7 < 0.08 ? 0 : 0.75) + ')';
+        oval(q[0] - 0.035, q[1], 0.014, 0.018);
+        oval(q[0] + 0.035, q[1], 0.014, 0.018);
+      });
     if (partida.eco) {
       const e = partida.eco,
         on = Math.min(1, e.t / 0.8),
@@ -182,12 +254,14 @@ function desenhar() {
       });
   }
   if (!dia && !acende)
-    partida.mar.forEach((q) =>
-      desMariposa(
-        q,
-        R0 > 0.3 ? Math.max(0, Math.min(1, 1.5 - (1.5 * longe(q)) / R0)) : 0,
-        q.st === 'caca' || q.st === 'gruda' ? 0.95 : q.st === 'foge' ? 0.3 : 0.16
-      )
+    partida.mar.forEach(
+      (q) =>
+        naVista(q.x, q.y) &&
+        desMariposa(
+          q,
+          R0 > 0.3 ? Math.max(0, Math.min(1, 1.5 - (1.5 * longe(q)) / R0)) : 0,
+          q.st === 'caca' || q.st === 'gruda' ? 0.95 : q.st === 'foge' ? 0.3 : 0.16
+        )
     );
   faiscas.forEach((f) => {
     ctx.globalAlpha = Math.max(0, Math.min(1, f.v * 2));
@@ -196,10 +270,19 @@ function desenhar() {
   });
   ctx.globalAlpha = 1;
   if (tela === 'jogo' || tela === 'magia') {
-    retrato($('rosto'));
-    if (!teclado) retrato($('okc'));
+    // o retrato da Fagulha não precisa de 60 quadros por segundo
+    const est = partida.luz + (okT > 0 ? relog : 0);
+    if (est !== retratoEst || relog - retratoT > 0.08 || relog < retratoT) {
+      retratoEst = est;
+      retratoT = relog;
+      retrato($('rosto'));
+      if (!teclado) retrato($('okc'));
+    }
   }
 }
+
+let retratoT = 0,
+  retratoEst = -1;
 
 function retrato(c) {
   const g = c.getContext('2d'),

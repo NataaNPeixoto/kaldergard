@@ -273,6 +273,7 @@ function jogar(sem, dim) {
   ultimaBatida = -1;
   faiscas = [];
   tFala = 6;
+  prepararSom();
   partida = null;
   mapa = null;
   mostrar('jogo');
@@ -321,8 +322,10 @@ function atualizar(dt) {
   let presas = 0;
   if (tela === 'jogo') {
     partida.tempo += dt;
-    if ((proxGuarda -= dt) <= 0) {
-      proxGuarda = 5;
+    // guarda a partida de tempos em tempos, de preferência com o aprendiz parado
+    proxGuarda -= dt;
+    if (proxGuarda < -20 || (proxGuarda < 0 && partida.para < 0 && !segurando.length)) {
+      proxGuarda = 6;
       guardarPartida();
     }
     partida.esp = partida.esp.map((e) => Math.max(0, e - dt));
@@ -370,14 +373,15 @@ function atualizar(dt) {
   partida.raio += (alvo - partida.raio) * Math.min(1, dt * 11);
   if (partida.eco && (partida.eco.t += dt) > SINO.dura) partida.eco = null;
   if (partida.fio && (partida.fio.t += dt) > FIO.dura) partida.fio = null;
-  viradas = viradas.filter((q) => (q.t += dt * 1.6) < 1);
-  partida.tatos = partida.tatos.filter((t) => (t.v -= dt * 1.1) > 0);
-  faiscas = faiscas.filter((f) => {
-    f.x += f.vx * dt;
-    f.y += f.vy * dt;
-    f.vy -= 0.3 * dt;
-    return (f.v -= dt) > 0;
-  });
+  if (viradas.length) viradas = viradas.filter((q) => (q.t += dt * 1.6) < 1);
+  if (partida.tatos.length) partida.tatos = partida.tatos.filter((t) => (t.v -= dt * 1.1) > 0);
+  if (faiscas.length)
+    faiscas = faiscas.filter((f) => {
+      f.x += f.vx * dt;
+      f.y += f.vy * dt;
+      f.vy -= 0.3 * dt;
+      return (f.v -= dt) > 0;
+    });
   camera(dt);
 }
 
@@ -386,6 +390,7 @@ let antes = 0,
 
 function quadro(t) {
   const dt = Math.min(0.05, (t - antes) / 1000 || 0);
+  medirRitmo(t - antes);
   antes = t;
   if (tela !== 'pausa') atualizar(dt);
   desenhar();

@@ -46,6 +46,10 @@ const relogio = (s) => ((s / 60) | 0) + ':' + ('0' + ((s % 60) | 0)).slice(-2);
 
 let hudAntes = '';
 
+const escreve = (id, v) => {
+  if ($(id).textContent !== v) $(id).textContent = v;
+};
+
 function hud() {
   const noite = partida.modo === 'noite',
     tot = mapa.chaves.length;
@@ -60,15 +64,15 @@ function hud() {
     .join();
   if (chave === hudAntes) return;
   hudAntes = chave;
-  $('nv').textContent = lugarAtual.nome;
-  $('tmp').textContent = relogio(partida.tempo);
   const o = $('oleo');
+  escreve('nv', lugarAtual.nome);
+  escreve('tmp', relogio(partida.tempo));
+  escreve('luz', noite ? (partida.bat <= 0 ? 'Sem óleo' : LUZ[partida.luz].nome) : 'De folga');
+  escreve('chn', tot - partida.chaves.length + '/' + tot);
   o.className = partida.bat < 0.2 ? 'baixa' : '';
   o.querySelector('div').hidden = !noite;
-  o.querySelector('i').style.width = Math.max(0, partida.bat * 100) + '%';
-  $('luz').textContent = noite ? (partida.bat <= 0 ? 'Sem óleo' : LUZ[partida.luz].nome) : 'De folga';
+  o.querySelector('i').style.transform = 'scaleX(' + Math.max(0, partida.bat).toFixed(3) + ')';
   $('chv').hidden = !tot;
-  $('chn').textContent = tot - partida.chaves.length + '/' + tot;
   $('icChave').style.display = lugarAtual.centro ? 'none' : '';
   $('icFlor').style.display = lugarAtual.centro ? '' : 'none';
   const n = quantas(pref.lugar),
@@ -139,8 +143,8 @@ function opcoes() {
       ? 'Kaldergard está quente outra vez. Obrigada, acendedor. Assinado: Fagulha.'
       : 'A chama de Kaldergard sumiu e a fortaleza gelou. Só a Fagulha, na sua lanterna, ainda está acesa.';
   $('lugar').textContent = l.nome;
-  $('det').textContent =
-    'Nível ' + (i + 1) + ', ' + l.dif + '. ' + l.det + (r ? ' Recorde ' + relogio(r) + '.' : '');
+  $('det').textContent = 'Nível ' + (i + 1) + ', ' + l.dif + '. ' + l.det;
+  $('rec').textContent = r ? 'Recorde ' + relogio(r) : '';
   $('mNoite').setAttribute('aria-pressed', pref.modo === 'noite');
   $('mDia').setAttribute('aria-pressed', pref.modo === 'dia');
   const g = lerPartida(); // há uma partida guardada: continuar vira o botão principal
