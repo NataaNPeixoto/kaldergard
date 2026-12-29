@@ -1,0 +1,8 @@
+# pacotes gerados pelo ares-package
+*.ipk
+
+# sistema e editores
+.DS_Store
+Thumbs.db
+.vs/
+.vscode/
