@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Kaldergard</title>
+    <meta
+      name="description"
+      content="Jogo de labirinto na fortaleza de Kaldergard: cinco lugares, uma lanterna viva e três magias."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="css/fontes.css" />
+    <link rel="stylesheet" href="css/estilo.css" />
+  </head>
+  <body data-tela="menu">
+    <main id="jogo">
+      <header id="hud" hidden>
+        <canvas id="rosto" width="96" height="96" aria-hidden="true"></canvas>
+        <span id="oleo"
+          ><span id="luz"></span>
+          <div role="img" aria-label="Óleo da lanterna"><i></i></div
+        ></span>
+        <span id="chv" class="num"
+          ><svg id="icChave" viewBox="0 0 24 24" aria-hidden="true">
+            <g fill="none" stroke="#e8bd59" stroke-width="3" stroke-linecap="round">
+              <circle cx="7.5" cy="12" r="4.5" />
+              <path d="M12 12h9.500M17.500 12v4.500M21.500 12v3.500" />
+            </g></svg
+          ><svg id="icFlor" viewBox="0 0 24 24" aria-hidden="true">
+            <g fill="#fff0ad">
+              <circle cx="12" cy="6" r="4" />
+              <circle cx="18" cy="10.500" r="4" />
+              <circle cx="15.700" cy="17.500" r="4" />
+              <circle cx="8.300" cy="17.500" r="4" />
+              <circle cx="6" cy="10.500" r="4" />
+            </g>
+            <circle cx="12" cy="12.500" r="3.400" fill="#f2802b" />
+          </svg>
+          <b id="chn" class="num"></b
+        ></span>
+        <span id="mag" role="img" aria-label="Magias prontas"></span>
+        <span id="nv" class="num"></span>
+        <span id="tmp" class="num fim">0:00</span>
+        <button id="bPausa" style="margin-left: 0.7rem; margin-right: 0" aria-label="Pausar">
+          <svg viewBox="0 0 24 24" style="vertical-align: middle" aria-hidden="true">
+            <path fill="#efe3c6" d="M6 4h4v16H6zM14 4h4v16h-4z" />
+          </svg>
+        </button>
+      </header>
+
+      <section id="palco" aria-label="Castelo">
+        <canvas id="cv" role="img" aria-label="Castelo de Kaldergard"></canvas>
+        <div id="aviso" role="status"></div>
+        <div id="magia" role="group" aria-label="Escolha a magia" hidden></div>
+      </section>
+
+      <section id="painel">
+        <section id="menu">
+          <h1>Kaldergard</h1>
+          <p id="hist"></p>
+          <div class="linha" id="jans" role="group" aria-label="Lugares do castelo"></div>
+          <p id="lugar" class="num"></p>
+          <p id="det"></p>
+          <div class="linha dois" role="group" aria-label="Iluminação">
+            <button id="mNoite">No escuro</button><button id="mDia">Tudo aceso</button>
+          </div>
+          <button id="bContinuar" hidden></button>
+          <button class="ir" id="bJogar">Entrar</button>
+          <div class="linha dois" style="margin: 0">
+            <button id="bAjuda">Como jogar</button><button id="bAjustes">Ajustes</button>
+          </div>
+        </section>
+
+        <section id="ajuda" hidden>
+          <h2>Como jogar</h2>
+          <div class="linha tres" role="group" aria-label="Aparelho">
+            <button id="aba-pc">PC</button><button id="aba-celular">Celular</button
+            ><button id="aba-tv">TV</button>
+          </div>
+          <dl id="comandos"></dl>
+          <h3>No castelo</h3>
+          <dl id="guia"></dl>
+          <button id="bVoltar">Voltar</button>
+        </section>
+
+        <section id="ajustes" hidden>
+          <h2>Ajustes</h2>
+          <div class="vestir">
+            <canvas id="previa" width="260" height="260" aria-hidden="true"></canvas>
+            <p><b class="num">Cor da roupa</b><br /><span id="corNome"></span></p>
+          </div>
+          <div class="linha" id="cores" role="group" aria-label="Cor da roupa"></div>
+          <button id="bSom"></button>
+          <button id="bApagar"></button>
+          <p id="guardado"></p>
+          <div class="linha dois" style="margin: 0">
+            <button id="bCreditos">Créditos</button><button id="bFechar">Voltar</button>
+          </div>
+        </section>
+
+        <section id="creditos" hidden>
+          <h2>Kaldergard</h2>
+          <p id="versao"></p>
+          <dl class="ficha">
+            <dt>Criação e desenvolvimento</dt>
+            <dd class="autor">Natan Peixoto</dd>
+            <dt>Tecnologias</dt>
+            <dd>JavaScript, Canvas e Web Audio</dd>
+            <dt>Plataformas</dt>
+            <dd>TV LG (webOS), PC e celular</dd>
+          </dl>
+          <!-- PC e celular: link. TV: QR code, para abrir no celular -->
+          <a id="github" class="botao" href="https://github.com/NataaNPeixoto" target="_blank" rel="noopener"
+            >Ver no GitHub</a
+          >
+          <div id="qr" hidden>
+            <svg
+              viewBox="-4 -4 37 37"
+              role="img"
+              aria-label="QR code para github.com/NataaNPeixoto"
+              shape-rendering="crispEdges"
+            >
+              <rect x="-4" y="-4" width="37" height="37" fill="#fff" />
+              <path
+                d="M0 0h7v1h-7zM8 0h3v1h-3zM15 0h4v1h-4zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM10 1h3v1h-3zM16 1h1v1h-1zM18 1h3v1h-3zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h5v1h-5zM15 2h2v1h-2zM19 2h2v1h-2zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM9 3h2v1h-2zM16 3h2v1h-2zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h2v1h-2zM11 4h1v1h-1zM14 4h6v1h-6zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM15 5h4v1h-4zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM10 7h2v1h-2zM13 7h1v1h-1zM15 7h2v1h-2zM19 7h2v1h-2zM0 8h1v1h-1zM3 8h8v1h-8zM12 8h2v1h-2zM19 8h1v1h-1zM21 8h1v1h-1zM24 8h1v1h-1zM26 8h3v1h-3zM2 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM12 9h2v1h-2zM16 9h4v1h-4zM21 9h1v1h-1zM23 9h2v1h-2zM26 9h2v1h-2zM0 10h3v1h-3zM6 10h2v1h-2zM9 10h1v1h-1zM11 10h3v1h-3zM15 10h2v1h-2zM20 10h1v1h-1zM23 10h2v1h-2zM26 10h1v1h-1zM0 11h2v1h-2zM5 11h1v1h-1zM12 11h2v1h-2zM16 11h8v1h-8zM25 11h1v1h-1zM28 11h1v1h-1zM1 12h4v1h-4zM6 12h1v1h-1zM8 12h1v1h-1zM10 12h4v1h-4zM15 12h3v1h-3zM20 12h1v1h-1zM22 12h2v1h-2zM28 12h1v1h-1zM0 13h1v1h-1zM2 13h1v1h-1zM4 13h1v1h-1zM7 13h2v1h-2zM11 13h4v1h-4zM16 13h1v1h-1zM19 13h1v1h-1zM22 13h7v1h-7zM3 14h1v1h-1zM6 14h4v1h-4zM13 14h1v1h-1zM16 14h1v1h-1zM18 14h5v1h-5zM24 14h1v1h-1zM26 14h1v1h-1zM28 14h1v1h-1zM0 15h1v1h-1zM2 15h1v1h-1zM8 15h1v1h-1zM10 15h3v1h-3zM15 15h1v1h-1zM18 15h2v1h-2zM23 15h2v1h-2zM26 15h1v1h-1zM28 15h1v1h-1zM0 16h2v1h-2zM4 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM10 16h2v1h-2zM14 16h1v1h-1zM19 16h3v1h-3zM25 16h1v1h-1zM0 17h1v1h-1zM2 17h1v1h-1zM4 17h1v1h-1zM8 17h2v1h-2zM13 17h2v1h-2zM16 17h4v1h-4zM24 17h1v1h-1zM26 17h2v1h-2zM0 18h2v1h-2zM3 18h2v1h-2zM6 18h2v1h-2zM9 18h4v1h-4zM15 18h1v1h-1zM17 18h1v1h-1zM19 18h1v1h-1zM24 18h2v1h-2zM28 18h1v1h-1zM0 19h2v1h-2zM4 19h2v1h-2zM8 19h1v1h-1zM10 19h2v1h-2zM14 19h3v1h-3zM19 19h1v1h-1zM22 19h1v1h-1zM25 19h2v1h-2zM0 20h2v1h-2zM4 20h3v1h-3zM10 20h1v1h-1zM13 20h2v1h-2zM16 20h2v1h-2zM20 20h8v1h-8zM8 21h3v1h-3zM14 21h2v1h-2zM17 21h2v1h-2zM20 21h1v1h-1zM24 21h2v1h-2zM0 22h7v1h-7zM8 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM14 22h2v1h-2zM17 22h4v1h-4zM22 22h1v1h-1zM24 22h2v1h-2zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h2v1h-2zM11 23h2v1h-2zM14 23h1v1h-1zM17 23h1v1h-1zM19 23h2v1h-2zM24 23h1v1h-1zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM8 24h1v1h-1zM11 24h5v1h-5zM19 24h7v1h-7zM27 24h2v1h-2zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM8 25h1v1h-1zM11 25h1v1h-1zM13 25h1v1h-1zM15 25h3v1h-3zM21 25h1v1h-1zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM10 26h1v1h-1zM12 26h1v1h-1zM14 26h2v1h-2zM18 26h1v1h-1zM20 26h2v1h-2zM23 26h2v1h-2zM26 26h3v1h-3zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h2v1h-2zM13 27h1v1h-1zM15 27h1v1h-1zM18 27h1v1h-1zM22 27h2v1h-2zM25 27h2v1h-2zM28 27h1v1h-1zM0 28h7v1h-7zM8 28h2v1h-2zM11 28h1v1h-1zM13 28h1v1h-1zM19 28h2v1h-2zM22 28h1v1h-1zM24 28h1v1h-1z"
+              />
+            </svg>
+            <p><b>Ver no GitHub</b><br />Aponte a câmera do celular<br />github.com/NataaNPeixoto</p>
+          </div>
+          <button id="cVoltar">Voltar</button>
+        </section>
+
+        <section id="pausa" hidden>
+          <h2>Pausado</h2>
+          <button class="ir" id="bCont">Continuar</button>
+          <button id="bRec">Recomeçar este lugar</button>
+          <div class="linha dois" style="margin-bottom: 0">
+            <button id="pAjuda">Como jogar</button><button id="pAjustes">Ajustes</button>
+          </div>
+          <button id="bSair" style="margin-bottom: 0">Sair para o menu</button>
+        </section>
+
+        <section id="fim" hidden>
+          <h2 id="fimT"></h2>
+          <div class="placar">
+            <b class="num" id="fTempo"></b><span id="fRec"></span> <b class="num" id="fPassos"></b
+            ><span><i class="traco" style="background: #ff8a2b"></i>seus passos</span>
+            <b class="num" id="fMin"></b
+            ><span id="fMinT"><i class="traco" style="background: #fff"></i>menor caminho</span>
+            <b class="num" id="fBat"></b><span id="fBatT">de óleo sobrando</span>
+          </div>
+          <button class="ir" id="bProx" style="margin-bottom: 0.5rem"></button>
+          <div class="linha dois" style="margin: 0">
+            <button id="bOutro">Jogar de novo</button><button id="bMenu">Castelo</button>
+          </div>
+        </section>
+
+        <section id="pad" hidden>
+          <div id="anel" role="group" aria-label="Direcional">
+            <button id="d0" tabindex="-1" aria-label="Cima">
+              <svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7" /></svg>
+            </button>
+            <button id="d1" tabindex="-1" aria-label="Direita">
+              <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>
+            </button>
+            <button id="d2" tabindex="-1" aria-label="Baixo">
+              <svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" /></svg>
+            </button>
+            <button id="d3" tabindex="-1" aria-label="Esquerda">
+              <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+            </button>
+            <button id="ok" tabindex="-1" aria-label="Fagulha: toque troca a luz, segurar usa magia">
+              <canvas id="okc" width="160" height="160"></canvas>
+            </button>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <!-- a ordem importa: cada arquivo usa o que os anteriores definem -->
+    <script src="js/regras.js"></script>
+    <script src="js/estado.js"></script>
+    <script src="js/labirinto.js"></script>
+    <script src="js/som.js"></script>
+    <script src="js/luz.js"></script>
+    <script src="js/cenarios.js"></script>
+    <script src="js/criaturas.js"></script>
+    <script src="js/magias.js"></script>
+    <script src="js/castelo.js"></script>
+    <script src="js/desenho.js"></script>
+    <script src="js/telas.js"></script>
+    <script src="js/instrucoes.js"></script>
+    <script src="js/controles.js"></script>
+    <script src="js/jogo.js"></script>
+  </body>
+</html>
